@@ -1,0 +1,89 @@
+
+media:
+  input: uploads
+  output: /uploads
+
+content:
+  - name: portfolio
+    label: Portfolio
+    type: file
+    path: data/portfolio.json
+    fields:
+      - name: headline
+        label: Headline
+        type: string
+
+      - name: subtitle
+        label: Subtitle
+        type: string
+
+      - name: about
+        label: About Me
+        type: text
+
+      - name: email
+        label: Email
+        type: string
+
+      - name: linkedin
+        label: LinkedIn
+        type: string
+
+      - name: experiences
+        label: Experiences
+        type: object
+        list: true
+        fields:
+          - name: title
+            label: Position
+            type: string
+          - name: company
+            label: Organization
+            type: string
+          - name: period
+            label: Period
+            type: string
+          - name: description
+            label: Description
+            type: text
+
+      - name: projects
+        label: Projects
+        type: object
+        list: true
+        fields:
+          - name: title
+            label: Project Name
+            type: string
+          - name: description
+            label: Description
+            type: text
+          - name: tags
+            label: Skills / Tags
+            type: string
+            list: true
+
+      - name: gallery
+        label: Gallery
+        type: object
+        list: true
+        fields:
+          - name: image
+            label: Photo
+            type: image
+          - name: caption
+            label: Caption
+            type: string
+
+      - name: cv
+        label: Curriculum Vitae
+        type: object
+        fields:
+          - name: data
+            label: CV PDF
+            type: file
+            options:
+              extensions: [pdf]
+          - name: name
+            label: File Name
+            type: string
