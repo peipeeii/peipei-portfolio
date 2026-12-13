@@ -104,54 +104,147 @@ $("themeBtn").addEventListener("click", () => {
   $("themeBtn").textContent = next === "dark" ? "☀" : "☾";
 });
 
+  
+function mediaUrl(path) {
+  if (!path) return "";
+  return new URL(String(path).replace(/^\/+/, ""), window.location.href).href;
+}
+
 function applyContent(data) {
   if (!data) return;
-  if (data.headline) $("heroTitle").innerHTML = data.headline.replace(/Peipei/g, "<span>Peipei</span>");
+
+  if (data.headline) {
+    $("heroTitle").innerHTML = data.headline.replace(
+      /Peipei/g,
+      "<span>Peipei</span>"
+    );
+  }
+
   if (data.subtitle) $("heroSub").textContent = data.subtitle;
   if (data.about) $("aboutText").textContent = data.about;
+
   if (data.email) {
     $("emailLink").href = "mailto:" + data.email;
     $("emailLink").textContent = data.email + " ↗";
   }
+
+  const oldLinkedin = document.getElementById("linkedinLink");
+  if (oldLinkedin) oldLinkedin.remove();
+
   if (data.linkedin) {
-    const old = document.getElementById("linkedinLink");
-    if (old) old.remove();
     const a = document.createElement("a");
-    a.id = "linkedinLink"; a.href = data.linkedin; a.target = "_blank";
-    a.rel = "noopener noreferrer"; a.className = "tag";
+    a.id = "linkedinLink";
+    a.href = data.linkedin;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.className = "tag";
     a.textContent = "LinkedIn ↗";
     $("contact").querySelector(".contactbox").appendChild(a);
   }
-  if (Array.isArray(data.projects)) {
-    $("projectList").querySelectorAll("[data-admin-project]").forEach(el => el.remove());
-    data.projects.forEach(project => {
+
+  if (Array.isArray(data.experiences)) {
+    $("experienceList").replaceChildren();
+
+    data.experiences.forEach(item => {
       const article = document.createElement("article");
-      article.className = "card"; article.dataset.adminProject = "true";
-      const meta = document.createElement("div"); meta.className = "project-meta"; meta.textContent = "ADDED PROJECT";
-      const h = document.createElement("h3"); h.textContent = project.title;
-      const p = document.createElement("p"); p.className = "bodycopy"; p.textContent = project.description || "";
-      article.append(meta, h, p); $("projectList").appendChild(article);
+      article.className = "card";
+
+      const date = document.createElement("div");
+      date.className = "date";
+      date.textContent = item.period || "";
+
+      const content = document.createElement("div");
+      const title = document.createElement("h3");
+      title.textContent = item.title || "";
+
+      const description = document.createElement("p");
+      description.className = "bodycopy";
+      description.textContent =
+        (item.company ? item.company + " — " : "") +
+        (item.description || "");
+
+      content.append(title, description);
+      article.append(date, content);
+      $("experienceList").appendChild(article);
     });
   }
-  if (Array.isArray(data.gallery) && data.gallery.length) {
-    $("galleryList").innerHTML = "";
+
+  if (Array.isArray(data.projects)) {
+    $("projectList").replaceChildren();
+
+    data.projects.forEach(item => {
+      const article = document.createElement("article");
+      article.className = "card";
+
+      const meta = document.createElement("div");
+      meta.className = "project-meta";
+      meta.textContent = Array.isArray(item.tags)
+        ? item.tags.join(" · ")
+        : "PROJECT";
+
+      const title = document.createElement("h3");
+      title.textContent = item.title || "";
+
+      const description = document.createElement("p");
+      description.className = "bodycopy";
+      description.textContent = item.description || "";
+
+      article.append(meta, title, description);
+      $("projectList").appendChild(article);
+    });
+  }
+
+  if (Array.isArray(data.gallery)) {
+    $("galleryList").replaceChildren();
+
     data.gallery.forEach(item => {
-      const div = document.createElement("div"); div.className = "gallery-item";
-      const img = document.createElement("img"); img.src = item.data; img.alt = item.name || "Portfolio activity";
-      div.appendChild(img); $("galleryList").appendChild(div);
+      const div = document.createElement("div");
+      div.className = "gallery-item";
+
+      if (item.image) {
+        const img = document.createElement("img");
+        img.src = mediaUrl(item.image);
+        img.alt = item.caption || "Portfolio activity";
+        div.appendChild(img);
+      }
+
+      if (item.caption) {
+        const caption = document.createElement("p");
+        caption.textContent = item.caption;
+        div.appendChild(caption);
+      }
+
+      $("galleryList").appendChild(div);
     });
   }
+
   if (data.cv && data.cv.data) {
+    const cvUrl = mediaUrl(data.cv.data);
+
     const frame = document.createElement("iframe");
-    frame.title = "CV preview"; frame.src = data.cv.data;
+    frame.title = "CV preview";
+    frame.src = cvUrl;
     $("pdfView").replaceChildren(frame);
-    const link = $("cvDownload"); link.href = data.cv.data;
+
+    const link = $("cvDownload");
+    link.href = cvUrl;
     link.download = data.cv.name || "Peipei-CV.pdf";
     link.style.display = "inline-block";
   }
 }
-try { applyContent(JSON.parse(localStorage.getItem(STORAGE_KEY) || "null")); }
-catch (error) { console.warn("Portfolio content could not be loaded.", error); }
+
+fetch("./data/portfolio.json")
+  .then(response => {
+    if (!response.ok) {
+      throw new Error("Portfolio data could not be loaded.");
+    }
+    return response.json();
+  })
+  .then(data => applyContent(data))
+  .catch(error => {
+    console.error("Portfolio loading error:", error);
+  });
+
 
 setLang();
 
