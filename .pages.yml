@@ -28,6 +28,10 @@ content:
       - name: linkedin
         label: LinkedIn
         type: string
+        
+      - name: instagram
+        label: Instagram
+        type: string
 
       - name: experiences
         label: Experiences
