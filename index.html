@@ -154,6 +154,16 @@ function applyContent(data) {
     a.textContent = "LinkedIn ↗";
     $("contact").querySelector(".contactbox").appendChild(a);
   }
+  if (data.instagram) {
+    const a = document.createElement("a");
+    a.id = "instagramLink";
+    a.href = data.instagram;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.className = "tag";
+    a.textContent = "Instagram ↗";
+    $("contact").querySelector(".contactbox").appendChild(a);
+}
 
   if (Array.isArray(data.experiences)) {
     $("experienceList").replaceChildren();
