@@ -141,10 +141,15 @@ function applyContent(data) {
     $("emailLink").textContent = data.email + " ↗";
   }
 
-  const oldLinkedin = document.getElementById("linkedinLink");
-  if (oldLinkedin) oldLinkedin.remove();
+ 
+  const contactBox = $("contact").querySelector(".contactbox");
 
- if (data.linkedin) {
+  ["linkedinLink", "instagramLink"].forEach(id => {
+    const oldLink = document.getElementById(id);
+    if (oldLink) oldLink.remove();
+  });
+
+  if (data.linkedin) {
     const a = document.createElement("a");
     a.id = "linkedinLink";
     a.href = data.linkedin;
@@ -152,10 +157,10 @@ function applyContent(data) {
     a.rel = "noopener noreferrer";
     a.className = "tag";
     a.textContent = "LinkedIn ↗";
-    $("contact").querySelector(".contactbox").appendChild(a);
-}
+    contactBox.appendChild(a);
+  }
 
-if (data.instagram) {
+  if (data.instagram) {
     const a = document.createElement("a");
     a.id = "instagramLink";
     a.href = data.instagram;
@@ -163,8 +168,9 @@ if (data.instagram) {
     a.rel = "noopener noreferrer";
     a.className = "tag";
     a.textContent = "Instagram ↗";
-    $("contact").querySelector(".contactbox").appendChild(a);
-}
+    contactBox.appendChild(a);
+  }
+
 
   if (Array.isArray(data.experiences)) {
     $("experienceList").replaceChildren();
