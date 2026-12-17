@@ -144,7 +144,7 @@ function applyContent(data) {
   const oldLinkedin = document.getElementById("linkedinLink");
   if (oldLinkedin) oldLinkedin.remove();
 
-  if (data.linkedin) {
+ if (data.linkedin) {
     const a = document.createElement("a");
     a.id = "linkedinLink";
     a.href = data.linkedin;
@@ -153,8 +153,9 @@ function applyContent(data) {
     a.className = "tag";
     a.textContent = "LinkedIn ↗";
     $("contact").querySelector(".contactbox").appendChild(a);
-  }
-  if (data.instagram) {
+}
+
+if (data.instagram) {
     const a = document.createElement("a");
     a.id = "instagramLink";
     a.href = data.instagram;
